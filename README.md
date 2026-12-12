@@ -1,22 +1,30 @@
-# llm-gateway-php
-
-<p>
-  <img alt="PHP" src="https://img.shields.io/badge/PHP-8.1+-00D4FF?style=flat-square&logo=php&logoColor=white" />
-  <img alt="OpenAI Compatible" src="https://img.shields.io/badge/API-OpenAI%20Compatible-2DD4BF?style=flat-square" />
-  <img alt="SQLite" src="https://img.shields.io/badge/Storage-SQLite-FFFFFF?style=flat-square" />
-  <img alt="License" src="https://img.shields.io/badge/License-MIT-0D0D12?style=flat-square" />
+<p align="center">
+  <img src="assets/banner.svg" width="100%" alt="llm-gateway-php Banner" />
 </p>
 
-> 🇺🇸 **Lightweight Self-Hosted OpenAI-Compatible AI Proxy, Response Cache & Token Cost Ledger** in pure PHP 8 + SQLite (zero frameworks, zero Docker) — drop in front of OpenAI, OpenRouter, Gemini, or local Ollama to cut API bills and enforce per-client budgets.  
-> 🇧🇷 **AI Gateway / Proxy compatível com OpenAI em PHP 8 puro + SQLite** — cache automático de respostas (`0ms` / `\$0`), controle de orçamento por cliente, ledger de tokens/custo e painel Dark Noir (sem Docker nem frameworks pesados).
+<p align="center">
+  <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/Caddinsk/llm-gateway-php/ci.yml?style=for-the-badge&label=PHP%20CI&labelColor=0D0D12" />
+  <img alt="PHP" src="https://img.shields.io/badge/PHP-8.1+-00D4FF?style=for-the-badge&labelColor=0D0D12" />
+  <img alt="SQLite" src="https://img.shields.io/badge/Storage-SQLite-2DD4BF?style=for-the-badge&labelColor=0D0D12" />
+  <img alt="License" src="https://img.shields.io/badge/License-MIT-FFFFFF?style=for-the-badge&labelColor=0D0D12" />
+</p>
 
-## Features
-- **Drop-in `/v1/chat/completions` proxy** (`X-Cache: HIT|MISS`, `X-Gateway-Cost-USD`).
-- **Response Caching in SQLite:** Identical prompts return instantly at `\$0` cost.
-- **Per-Client Budget Guard:** Automatically blocks runaway loops before blowing your monthly API bill.
-- **Zero-Bloat Noir Dashboard:** Live hit rate, total spent, and savings at `http://localhost:8080`.
+> 🇺🇸 **Lightweight Self-Hosted OpenAI-Compatible AI Proxy, Response Cache & Token Cost Ledger** in pure PHP 8 + SQLite (zero frameworks, zero Docker) — cut API bills and enforce per-client spending limits.  
+> 🇧🇷 **AI Gateway compatível com OpenAI em PHP 8 puro + SQLite** — cache automático de respostas (`0ms` / `\$0`), controle de orçamento por cliente, ledger de tokens e painel Dark Noir.
 
-## Quick Start
+### Architecture
+
+```mermaid
+flowchart LR
+  App["App / OpenAI SDK"] --> Proxy["POST /v1/chat/completions"]
+  Proxy --> Cache{"SQLite Cache Hit?"}
+  Cache -->|HIT| Fast["Return Instant Response ($0)"]
+  Cache -->|MISS| Budget{"Under Budget?"}
+  Budget -->|Yes| Upstream["OpenAI / Gemini / OpenRouter / Ollama"]
+  Upstream --> Ledger["Cache + Cost Ledger + Noir Dashboard"]
+```
+
+### Quick Start
 
 ```bash
 export LLM_UPSTREAM_URL="https://api.openai.com/v1/chat/completions"
@@ -26,10 +34,10 @@ export LLM_MAX_BUDGET_USD="10.00"
 php -S localhost:8080 -t public
 ```
 
-## Tests
+### Tests
 ```bash
 php tests/GatewayTest.php
 ```
 
-## License
-MIT — Copyright (c) 2026 Caddinsk.
+---
+MIT License — Copyright (c) 2026 Caddinsk.
